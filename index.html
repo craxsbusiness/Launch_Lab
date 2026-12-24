@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Experiment with gravity, launch angle, speed and air resistance in an interactive projectile-motion game.">
+  <meta name="theme-color" content="#101820">
+  <title>Launch Lab — Can you land it?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a class="brand" href="#top"><span class="brand-mark">↗</span> Launch Lab</a>
+    <a href="#howto">How to play</a>
+    <a href="#lab">Flight lab</a>
+    <a href="#mission">Mission</a>
+    <a href="#experiments">Experiments</a>
+    <a href="#physics">Physics</a>
+    <a href="#terms">Glossary</a>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> INTERACTIVE PHYSICS EXPLORABLE</p>
+      <h1>Can you land it?</h1>
+      <p class="hero-copy">A tiny change in angle. A different planet. A little more speed. See how those choices change a flight, then put your physics intuition to the test.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#lab">Enter the flight lab <span aria-hidden="true">↘</span></a>
+        <span class="hero-note">No downloads. No calculations required.</span>
+      </div>
+      <div class="hero-stats" aria-label="What you can change">
+        <div><strong>04</strong><span>worlds</span></div>
+        <div><strong>05</strong><span>flight controls</span></div>
+        <div><strong>∞</strong><span>ways to miss</span></div>
+      </div>
+    </header>
+
+    <section id="howto" class="intro-section">
+      <div class="section-kicker">START HERE / 01</div>
+      <h2>How to play</h2>
+      <p class="section-lead">You are mission control. Your job is to send a probe through the air and land it inside the highlighted zone.</p>
+      <div class="how-grid">
+        <article class="how-card"><span class="step-number">01</span><h3>Set the conditions</h3><p>Choose a world and adjust the launch angle, speed, probe mass and air resistance.</p></article>
+        <article class="how-card"><span class="step-number">02</span><h3>Make a prediction</h3><p>Look at the dotted path and the live flight readings. Guess where the probe will land.</p></article>
+        <article class="how-card"><span class="step-number">03</span><h3>Launch and learn</h3><p>Press Launch. Did you reach the pad? Change one control and try again.</p></article>
+      </div>
+      <p class="tip"><strong>Good experiment:</strong> change just one setting at a time. That makes it much easier to discover what caused the flight to change.</p>
+    </section>
+
+    <section id="lab" class="lab-section">
+      <div class="section-kicker">THE SIMULATOR / 02</div>
+      <h2>Flight lab</h2>
+      <p class="section-lead">The dotted line is the predicted path. Launch to watch the probe travel along it.</p>
+
+      <div class="lab-layout">
+        <div class="sim-column">
+          <div class="sim-card">
+            <div class="sim-heading">
+              <div><span class="live-indicator"></span><span class="sim-label">SIDE VIEW / LIVE SIMULATION</span></div>
+              <span id="runState" class="state-chip">READY</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="simCanvas" width="960" height="510" role="img" aria-label="Projectile motion simulation showing a launch platform, curved trajectory and landing target."></canvas>
+              <div class="canvas-hint" id="canvasHint">Adjust the controls, then launch.</div>
+            </div>
+            <div class="sim-legend">
+              <span><i class="legend-line predicted"></i> Predicted path</span>
+              <span><i class="legend-dot probe"></i> Probe</span>
+              <span><i class="legend-pad"></i> Landing zone</span>
+            </div>
+            <div class="sim-actions">
+              <button id="launchBtn" class="button primary" type="button">Launch probe <span aria-hidden="true">↗</span></button>
+              <button id="pauseBtn" class="button secondary" type="button" disabled>Pause</button>
+              <button id="resetBtn" class="button ghost" type="button">Reset settings</button>
+            </div>
+            <p id="status" class="status-line" role="status" aria-live="polite">Ready when you are. Make a prediction before launching.</p>
+          </div>
+
+          <div class="readouts" aria-live="polite">
+            <div class="readout"><span>Horizontal range</span><strong><span id="rangeVal">—</span><small>m</small></strong></div>
+            <div class="readout"><span>Time in air</span><strong><span id="timeVal">—</span><small>s</small></strong></div>
+            <div class="readout"><span>Peak height</span><strong><span id="heightVal">—</span><small>m</small></strong></div>
+            <div class="readout"><span>Landing speed</span><strong><span id="landingVal">—</span><small>m/s</small></strong></div>
+          </div>
+        </div>
+
+        <aside class="control-card" aria-label="Flight controls">
+          <div class="control-head"><span class="control-icon">⌁</span><div><h3>Flight controls</h3><p>Change the physics</p></div></div>
+          <div class="control-group">
+            <label for="planetSel">World</label>
+            <select id="planetSel">
+              <option value="earth">Earth · 9.81 m/s²</option>
+              <option value="moon">Moon · 1.62 m/s²</option>
+              <option value="mars">Mars · 3.71 m/s²</option>
+              <option value="jupiter">Jupiter · 24.79 m/s²</option>
+            </select>
+            <small>Gravity changes how quickly the probe falls.</small>
+          </div>
+          <div class="control-group">
+            <label for="angleSlider">Launch angle <output id="angleOut">42°</output></label>
+            <input id="angleSlider" type="range" min="5" max="85" step="1" value="42">
+            <div class="range-ends"><span>Low</span><span>High</span></div>
+            <small>The direction you point the launcher.</small>
+          </div>
+          <div class="control-group">
+            <label for="speedSlider">Initial speed <output id="speedOut">42 m/s</output></label>
+            <input id="speedSlider" type="range" min="10" max="80" step="1" value="42">
+            <div class="range-ends"><span>10 m/s</span><span>80 m/s</span></div>
+            <small>How quickly the probe leaves the launcher.</small>
+          </div>
+          <div class="control-group">
+            <label for="massSlider">Probe mass <output id="massOut">5 kg</output></label>
+            <input id="massSlider" type="range" min="1" max="20" step="1" value="5">
+            <div class="range-ends"><span>Light</span><span>Heavy</span></div>
+            <small>Mass matters when air resistance is present. In a vacuum, all masses fall alike.</small>
+          </div>
+          <div class="control-group">
+            <label for="airSlider">Air resistance <output id="airOut">15%</output></label>
+            <input id="airSlider" type="range" min="0" max="100" step="1" value="15">
+            <div class="range-ends"><span>None</span><span>Strong</span></div>
+            <small>More resistance slows the probe as it moves through air.</small>
+          </div>
+          <div class="control-foot"><span class="mini-lock">✳</span> Your settings update the predicted path instantly.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="mission" class="mission-section">
+      <div class="section-kicker">THE CHALLENGE / 03</div>
+      <h2>Mission: hit the landing pad</h2>
+      <p class="section-lead">A new landing zone is waiting. Tune your flight so the probe touches down inside it.</p>
+      <div class="mission-panel">
+        <div class="mission-main">
+          <div class="mission-tag">CURRENT OBJECTIVE</div>
+          <h3 id="targetTitle">Land near the marker</h3>
+          <p id="targetText">Bring the probe into the green landing zone.</p>
+          <div class="target-distance"><strong id="targetRange">—</strong><span>metres from launch</span></div>
+          <button id="newMissionBtn" class="button secondary" type="button">Generate a new target ↻</button>
+        </div>
+        <div class="mission-score">
+          <div class="score-item"><span>Launches</span><strong id="launchCount">0</strong></div>
+          <div class="score-item"><span>Successful landings</span><strong id="hitCount">0</strong></div>
+          <div class="score-item"><span>Best accuracy</span><strong id="bestScore">—</strong></div>
+          <p id="missionFeedback" class="mission-feedback">A landing counts when the probe touches down within the marked zone.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="experiments" class="experiments-section">
+      <div class="section-kicker">CURIOSITY MODE / 04</div>
+      <h2>Try these experiments</h2>
+      <p class="section-lead">Don't just aim for the target. Use these quick experiments to uncover the rules behind the motion.</p>
+      <div class="experiment-grid">
+        <button class="experiment-card" type="button" data-experiment="moon">
+          <span class="experiment-number">EXPERIMENT 01</span><span class="experiment-symbol">☾</span>
+          <strong>Same shot, new world</strong><span>Keep the launch settings but switch from Earth to the Moon. What changes?</span><em>Try Moon gravity ↗</em>
+        </button>
+        <button class="experiment-card" type="button" data-experiment="vacuum">
+          <span class="experiment-number">EXPERIMENT 02</span><span class="experiment-symbol">◎</span>
+          <strong>Mass myth</strong><span>Turn air resistance off. Compare a 1 kg probe with a 20 kg probe.</span><em>Remove the air ↗</em>
+        </button>
+        <button class="experiment-card" type="button" data-experiment="drag">
+          <span class="experiment-number">EXPERIMENT 03</span><span class="experiment-symbol">≋</span>
+          <strong>Feel the drag</strong><span>Use strong air resistance. Then make the probe heavier and compare.</span><em>Feel the resistance ↗</em>
+        </button>
+      </div>
+      <div id="experimentNote" class="experiment-note" role="status">Choose an experiment to load its starting conditions. You can still change every control yourself.</div>
+    </section>
+
+    <section id="physics" class="physics-section">
+      <div class="section-kicker">THE SCIENCE / 05</div>
+      <h2>What is actually happening?</h2>
+      <p class="section-lead">A launched object keeps moving forward while gravity pulls it downward. Those two motions combine to make a curved path.</p>
+      <div class="physics-grid">
+        <article class="physics-card formula-card">
+          <span class="card-label">IDEAL PROJECTILE / NO AIR RESISTANCE</span>
+          <div class="formula">R = <span>v² sin(2θ)</span> / g</div>
+          <p><b>R</b> is horizontal range, <b>v</b> is launch speed, <b>θ</b> is launch angle and <b>g</b> is gravitational acceleration.</p>
+        </article>
+        <article class="physics-card">
+          <span class="card-label">01 / ANGLE</span><h3>Why does 45° matter?</h3>
+          <p>On level ground with no air resistance, a 45° launch gives the greatest range for a fixed speed. Complementary angles such as 30° and 60° have the same ideal range, but different flight times and heights.</p>
+        </article>
+        <article class="physics-card">
+          <span class="card-label">02 / GRAVITY</span><h3>Why does the Moon feel different?</h3>
+          <p>Lower gravity means the probe takes longer to fall. With the same launch speed and angle, it travels farther and reaches a higher point on the Moon than on Earth, in this simplified model.</p>
+        </article>
+        <article class="physics-card">
+          <span class="card-label">03 / AIR RESISTANCE</span><h3>Why does mass suddenly matter?</h3>
+          <p>Without air resistance, mass cancels out of the falling motion. With drag, the same resisting force creates a larger acceleration for a lighter object, so it loses more speed.</p>
+        </article>
+      </div>
+      <div class="live-physics">
+        <div><span class="card-label">YOUR CURRENT WORLD</span><strong id="liveWorld">Earth</strong></div>
+        <div><span class="card-label">GRAVITY</span><strong id="liveGravity">9.81 m/s²</strong></div>
+        <div><span class="card-label">IDEAL MAX RANGE</span><strong id="idealRange">— m</strong></div>
+      </div>
+      <p class="model-note"><strong>Model note:</strong> the simulator uses a simplified two-dimensional model. It calculates gravity and an adjustable quadratic-drag effect. It does not model wind, lift, spin, changing altitude or a curved planet.</p>
+    </section>
+
+    <section id="terms" class="terms-section">
+      <div class="section-kicker">QUICK REFERENCE / 06</div>
+      <h2>Words to know</h2>
+      <dl class="terms-list">
+        <div><dt>Projectile</dt><dd>An object that is launched and then moves through the air.</dd></div>
+        <div><dt>Trajectory</dt><dd>The path an object follows while it is moving.</dd></div>
+        <div><dt>Launch angle</dt><dd>The angle between the launch direction and the horizontal ground.</dd></div>
+        <div><dt>Initial speed</dt><dd>How fast the object is moving at the moment it leaves the launcher.</dd></div>
+        <div><dt>Gravity (g)</dt><dd>The acceleration that pulls objects toward a planet or moon.</dd></div>
+        <div><dt>Range</dt><dd>The horizontal distance travelled before the object lands.</dd></div>
+        <div><dt>Air resistance / drag</dt><dd>A force from the air that acts against an object's motion.</dd></div>
+        <div><dt>Vacuum</dt><dd>A space with no air, so there is no air resistance.</dd></div>
+        <div><dt>Acceleration</dt><dd>How quickly velocity changes with time.</dd></div>
+        <div><dt>m/s²</dt><dd>Metres per second squared, a unit used for acceleration.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <a class="footer-brand" href="#top">↗ Launch Lab</a>
+    <p>Built as an interactive learning experience for the <a href="https://explorables.hackclub.com/" target="_blank" rel="noopener">Hack Club Explorables Challenge</a>.</p>
+    <p class="footer-small">A browser-based physics playground. Made with HTML, CSS, Canvas and JavaScript.</p>
+  </footer>
+
+  <noscript><p class="noscript">Launch Lab needs JavaScript enabled to run its simulation.</p></noscript>
+  <script src="script.js"></script>
+</body>
+</html>
